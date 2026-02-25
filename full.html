@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node.js Unit 2 — Full Stack Dev Sem 4</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f17;
+    --surface: #141720;
+    --card: #1a1e2e;
+    --border: #252a40;
+    --green: #4ade80;
+    --cyan: #22d3ee;
+    --yellow: #fbbf24;
+    --purple: #a78bfa;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* TOP NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 0; overflow-x: auto;
+  }
+  nav a {
+    color: var(--muted); text-decoration: none;
+    padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover, nav a.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(34,211,238,0.08), transparent);
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(34,211,238,0.1);
+    border: 1px solid rgba(34,211,238,0.3);
+    color: var(--cyan);
+    padding: 0.3rem 1rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .hero h1 span { color: var(--green); }
+  .hero p { color: var(--muted); font-size: 1.1rem; max-width: 550px; margin: 0 auto; }
+
+  /* SECTIONS */
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem; }
+  section { margin-bottom: 4rem; }
+  .section-title {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 2.5rem; height: 2.5rem;
+    background: var(--cyan);
+    color: #000;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .section-title h2 { font-size: 1.6rem; font-weight: 800; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .card h3 {
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .card p, .card li { color: #94a3b8; font-size: 0.95rem; }
+  .card ul { padding-left: 1.5rem; }
+  .card ul li { margin-bottom: 0.4rem; }
+
+  /* CONCEPT GRID */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .concept-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border-top: 3px solid var(--cyan);
+  }
+  .concept-card.green { border-top-color: var(--green); }
+  .concept-card.yellow { border-top-color: var(--yellow); }
+  .concept-card.purple { border-top-color: var(--purple); }
+  .concept-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .concept-card p { color: #94a3b8; font-size: 0.88rem; }
+
+  /* CODE BLOCKS */
+  .code-wrap {
+    background: #0a0c14;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 1rem 0;
+    overflow: hidden;
+  }
+  .code-header {
+    background: var(--surface);
+    padding: 0.6rem 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .code-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-header .dot.r { background: #f87171; }
+  .code-header .dot.y { background: #fbbf24; }
+  .code-header .dot.g { background: #4ade80; }
+  pre {
+    padding: 1.25rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+  /* syntax colors */
+  .kw { color: #a78bfa; }
+  .fn { color: #22d3ee; }
+  .str { color: #4ade80; }
+  .cm { color: #475569; font-style: italic; }
+  .num { color: #fbbf24; }
+  .var { color: #f8fafc; }
+  .prop { color: #fb923c; }
+
+  /* ANALOGY BOX */
+  .analogy {
+    background: rgba(74,222,128,0.05);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-left: 4px solid var(--green);
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .analogy .label {
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--green);
+    font-weight: 700; margin-bottom: 0.3rem;
+  }
+  .analogy p { color: #94a3b8; font-size: 0.9rem; }
+
+  /* OUTPUT BOX */
+  .output {
+    background: #050710;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--green);
+    margin-top: 0.5rem;
+  }
+  .output .label { color: var(--muted); font-size: 0.7rem; margin-bottom: 0.4rem; }
+
+  /* NPM TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 1rem 0;
+  }
+  th {
+    background: var(--surface);
+    color: var(--cyan);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  td:first-child { color: var(--yellow); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* STEP FLOW */
+  .steps { display: flex; flex-direction: column; gap: 1px; }
+  .step {
+    display: flex; gap: 1rem; align-items: flex-start;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 1rem 1.25rem; border-radius: 0;
+  }
+  .steps .step:first-child { border-radius: 10px 10px 0 0; }
+  .steps .step:last-child { border-radius: 0 0 10px 10px; }
+  .step-n {
+    width: 28px; height: 28px; background: var(--purple);
+    color: #fff; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+  }
+  .step h4 { font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .step p { color: #94a3b8; font-size: 0.88rem; }
+
+  /* HIGHLIGHT INLINE */
+  code {
+    background: rgba(34,211,238,0.1);
+    color: var(--cyan);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+  }
+
+  /* QUIZ */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .quiz-card p { font-weight: 700; margin-bottom: 1rem; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: #94a3b8;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    text-align: left;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); color: var(--text); }
+  .quiz-opt.correct { background: rgba(74,222,128,0.1); border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong { background: rgba(248,113,113,0.1); border-color: var(--red); color: var(--red); }
+  .quiz-result { margin-top: 0.75rem; font-size: 0.85rem; display: none; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* SCROLL ANIMATION */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#overview" class="active">Overview</a>
+  <a href="#async">Async & Events</a>
+  <a href="#setup">Setup & npm</a>
+  <a href="#fs">fs Module</a>
+  <a href="#http">HTTP Module</a>
+  <a href="#path">Path Module</a>
+  <a href="#quiz">Quiz</a>
+</nav>
+
+<div class="hero">
+  <div class="badge">🎓 Full Stack Dev · Sem 4 · Unit 2</div>
+  <h1>Learn <span>Node.js</span><br>from Zero</h1>
+  <p>Clear concepts, real code, easy analogies — everything you need to ace your exams.</p>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1: OVERVIEW -->
+  <section id="overview" class="fade-in">
+    <div class="section-title">
+      <div class="section-num">1</div>
+      <h2>What is Node.js?</h2>
+    </div>
+
+    <div class="analogy">
+      <div class="label">💡 Simple Analogy</div>
+      <p>Imagine a restaurant. Traditional servers (Apache/PHP) assign <strong>one waiter per customer</strong> — if 1000 customers arrive, you need 1000 waiters! Node.js is like <strong>one super-efficient waiter</strong> who takes all orders, sends them to the kitchen, and serves whenever food is ready — never waiting idle.</p>
+    </div>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h4>⚡ JavaScript Runtime</h4>
+        <p>Node.js lets you run JavaScript <strong>outside the browser</strong> — on your server/computer. Built on Chrome's V8 engine (super fast JS compiler).</p>
+      </div>
+      <div class="concept-card green">
+        <h4>🔄 Non-Blocking I/O</h4>
+        <p>Node doesn't wait for file reads or database queries. It moves on and comes back when data is ready. This makes it incredibly fast.</p>
+      </div>
+      <div class="concept-card yellow">
+        <h4>🌐 Full Stack JS</h4>
+        <p>Use JavaScript for both frontend AND backend. One language for everything = less context switching for developers.</p>
+      </div>
+      <div class="concept-card purple">
+        <h4>📦 npm Ecosystem</h4>
+        <p>Access 2 million+ packages via npm. Need email? Authentication? PDF generation? There's a package for it.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>✅ Node.js vs Traditional Web Servers</h3>
+      <table>
+        <tr><th>Feature</th><th>Traditional (Apache/PHP)</th><th>Node.js</th></tr>
+        <tr><td>Model</td><td>Multi-threaded (1 thread/request)</td><td>Single-threaded + Event Loop</td></tr>
+        <tr><td>Blocking</td><td>Blocks while waiting for I/O</td><td>Non-blocking, async I/O</td></tr>
+        <tr><td>Language</td><td>PHP / Java / Ruby</td><td>JavaScript (unified)</td></tr>
+        <tr><td>Speed</td><td>Slower under high concurrency</td><td>Handles 10,000s of connections</td></tr>
+        <tr><td>Best For</td><td>CPU-heavy tasks</td><td>Real-time apps, APIs, chat</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ASYNC & EVENT-DRIVEN -->
+  <section id="async" class="fade-in">
+    <div class="section-title">
+      <div class="section-num">2</div>
+      <h2>Async Programming & Event-Driven Architecture</h2>
+    </div>
+
+    <div class="analogy">
+      <div class="label">💡 Analogy</div>
+      <p><strong>Synchronous</strong> = You call pizza, stay on hold until it's delivered, then do your homework.<br>
+      <strong>Asynchronous</strong> = You order pizza, do your homework while waiting, and the doorbell (event) tells you pizza arrived!</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 Synchronous (Blocking) — Bad for servers</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> sync-example.js</div>
+        <pre><span class="cm">// Synchronous — each line WAITS for the previous one</span>
+<span class="kw">const</span> fs = <span class="fn">require</span>(<span class="str">'fs'</span>);
+
+<span class="kw">const</span> data = fs.<span class="fn">readFileSync</span>(<span class="str">'file.txt'</span>, <span class="str">'utf8'</span>);
+<span class="cm">// ❌ ENTIRE SERVER is frozen here until file is read!</span>
+
+console.<span class="fn">log</span>(data);
+console.<span class="fn">log</span>(<span class="str">'This runs AFTER file is read'</span>);</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🟢 Asynchronous (Non-Blocking) — How Node.js works</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> async-example.js</div>
+        <pre><span class="kw">const</span> fs = <span class="fn">require</span>(<span class="str">'fs'</span>);
+
+<span class="cm">// Async — Node REGISTERS a callback and moves on immediately</span>
+fs.<span class="fn">readFile</span>(<span class="str">'file.txt'</span>, <span class="str">'utf8'</span>, (<span class="var">err</span>, <span class="var">data</span>) => {
+  <span class="kw">if</span> (err) <span class="kw">throw</span> err;
+  console.<span class="fn">log</span>(<span class="str">'File data:'</span>, data);  <span class="cm">// ← runs LATER</span>
+});
+
+<span class="cm">// ✅ This runs IMMEDIATELY, server is NOT blocked!</span>
+console.<span class="fn">log</span>(<span class="str">'I run while file is being read...'</span>);</pre>
+      </div>
+      <div class="output">
+        <div class="label">Terminal Output:</div>
+        I run while file is being read...<br>
+        File data: Hello World!
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 The Event Loop (Core of Node.js)</h3>
+      <p style="color:#94a3b8; margin-bottom:1rem;">The Event Loop is what allows Node to be non-blocking. It constantly checks: "Is any async task done? If yes, run its callback."</p>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h4>1️⃣ Call Stack</h4>
+          <p>Where your code runs line by line. Only one thing at a time.</p>
+        </div>
+        <div class="concept-card green">
+          <h4>2️⃣ Web APIs / libuv</h4>
+          <p>Handles async operations (file read, timers, network). Runs in background.</p>
+        </div>
+        <div class="concept-card yellow">
+          <h4>3️⃣ Callback Queue</h4>
+          <p>When async task is done, its callback waits here.</p>
+        </div>
+        <div class="concept-card purple">
+          <h4>4️⃣ Event Loop</h4>
+          <p>Moves callbacks from Queue → Call Stack when Stack is empty.</p>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> event-loop-demo.js</div>
+        <pre>console.<span class="fn">log</span>(<span class="str">'1️⃣ Start'</span>);
+
+<span class="fn">setTimeout</span>(() => {
+  console.<span class="fn">log</span>(<span class="str">'3️⃣ Timer done! (async)'</span>);
+}, <span class="num">0</span>);  <span class="cm">// even with 0ms delay, runs AFTER sync code</span>
+
+console.<span class="fn">log</span>(<span class="str">'2️⃣ End'</span>);</pre>
+      </div>
+      <div class="output">
+        <div class="label">Output:</div>
+        1️⃣ Start<br>
+        2️⃣ End<br>
+        3️⃣ Timer done! (async)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎪 Event Emitter — Node's Publish-Subscribe System</h3>
+      <p style="color:#94a3b8;margin-bottom:1rem;">Node.js uses an <code>EventEmitter</code> class to create custom events — like "raise your hand when something happens."</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> event-emitter.js</div>
+        <pre><span class="kw">const</span> EventEmitter = <span class="fn">require</span>(<span class="str">'events'</span>);
+
+<span class="cm">// Create an emitter object</span>
+<span class="kw">const</span> myEmitter = <span class="kw">new</span> <span class="fn">EventEmitter</span>();
+
+<span class="cm">// 🎧 LISTEN for event called 'greet'</span>
+myEmitter.<span class="fn">on</span>(<span class="str">'greet'</span>, (<span class="var">name</span>) => {
+  console.<span class="fn">log</span>(<span class="str">`Hello, <span class="var">${name}</span>! 👋`</span>);
+});
+
+<span class="cm">// 📢 EMIT (trigger) the event</span>
+myEmitter.<span class="fn">emit</span>(<span class="str">'greet'</span>, <span class="str">'Rahul'</span>);  <span class="cm">// → Hello, Rahul! 👋</span>
+myEmitter.<span class="fn">emit</span>(<span class="str">'greet'</span>, <span class="str">'Priya'</span>);  <span class="cm">// → Hello, Priya! 👋</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SETUP -->
+  <section id="setup" class="fade-in">
+    <div class="section-title">
+      <div class="section-num">3</div>
+      <h2>Setting Up Node.js & npm</h2>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div>
+          <h4>Download Node.js</h4>
+          <p>Go to <code>nodejs.org</code> → Download <strong>LTS version</strong> (Long Term Support — most stable). npm comes bundled automatically.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div>
+          <h4>Verify Installation</h4>
+          <div class="code-wrap" style="margin-top:0.5rem">
+            <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> Terminal</div>
+            <pre><span class="fn">node</span> --version    <span class="cm"># e.g. v20.11.0</span>
+<span class="fn">npm</span>  --version    <span class="cm"># e.g. 10.2.4</span></pre>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div>
+          <h4>Create Your First Node.js File</h4>
+          <div class="code-wrap" style="margin-top:0.5rem">
+            <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> hello.js</div>
+            <pre>console.<span class="fn">log</span>(<span class="str">'Hello from Node.js! 🚀'</span>);</pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> Run it:</div>
+            <pre><span class="fn">node</span> hello.js</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <h3>📦 npm — Node Package Manager</h3>
+      <p style="color:#94a3b8;margin-bottom:1rem;">npm is like an <strong>app store for code</strong>. You can install ready-made libraries into your project.</p>
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td>npm init -y</td><td>Create package.json (project config file)</td></tr>
+        <tr><td>npm install express</td><td>Install "express" package locally</td></tr>
+        <tr><td>npm install -g nodemon</td><td>Install globally (available everywhere)</td></tr>
+        <tr><td>npm uninstall express</td><td>Remove a package</td></tr>
+        <tr><td>npm list</td><td>See installed packages</td></tr>
+        <tr><td>npm update</td><td>Update all packages</td></tr>
+      </table>
+
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> package.json (auto-generated by npm init -y)</div>
+        <pre>{
+  <span class="str">"name"</span>: <span class="str">"my-project"</span>,
+  <span class="str">"version"</span>: <span class="str">"1.0.0"</span>,
+  <span class="str">"main"</span>: <span class="str">"index.js"</span>,
+  <span class="str">"scripts"</span>: {
+    <span class="str">"start"</span>: <span class="str">"node index.js"</span>   <span class="cm">// run with: npm start</span>
+  },
+  <span class="str">"dependencies"</span>: {
+    <span class="str">"express"</span>: <span class="str">"^4.18.2"</span>         <span class="cm">// packages you install appear here</span>
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔧 Node Modules System — require() and module.exports</h3>
+      <p style="color:#94a3b8;margin-bottom:1rem;">Node uses <code>require()</code> to import modules and <code>module.exports</code> to share code between files.</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> math.js (exporting)</div>
+        <pre><span class="cm">// Define functions</span>
+<span class="kw">function</span> <span class="fn">add</span>(a, b) { <span class="kw">return</span> a + b; }
+<span class="kw">function</span> <span class="fn">multiply</span>(a, b) { <span class="kw">return</span> a * b; }
+
+<span class="cm">// Export them so other files can use them</span>
+module.<span class="prop">exports</span> = { add, multiply };</pre>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> app.js (importing)</div>
+        <pre><span class="kw">const</span> { add, multiply } = <span class="fn">require</span>(<span class="str">'./math'</span>);
+
+console.<span class="fn">log</span>(<span class="fn">add</span>(<span class="num">5</span>, <span class="num">3</span>));       <span class="cm">// 8</span>
+console.<span class="fn">log</span>(<span class="fn">multiply</span>(<span class="num">4</span>, <span class="num">6</span>));  <span class="cm">// 24</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: FS MODULE -->
+  <section id="fs" class="fade-in">
+    <div class="section-title">
+      <div class="section-num">4</div>
+      <h2>fs Module — File System</h2>
+    </div>
+
+    <div class="analogy">
+      <div class="label">💡 Analogy</div>
+      <p>The <code>fs</code> module is like a <strong>file manager app</strong> — it lets your Node program create, read, update, and delete files on your computer.</p>
+    </div>
+
+    <div class="card">
+      <h3>📖 Reading Files</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> read-file.js</div>
+        <pre><span class="kw">const</span> fs = <span class="fn">require</span>(<span class="str">'fs'</span>);
+
+<span class="cm">// ✅ ASYNC read (recommended)</span>
+fs.<span class="fn">readFile</span>(<span class="str">'hello.txt'</span>, <span class="str">'utf8'</span>, (<span class="var">err</span>, <span class="var">data</span>) => {
+  <span class="kw">if</span> (err) {
+    console.<span class="fn">log</span>(<span class="str">'Error:'</span>, err.<span class="prop">message</span>);
+    <span class="kw">return</span>;
+  }
+  console.<span class="fn">log</span>(<span class="str">'File content:'</span>, data);
+});
+
+<span class="cm">// ❌ SYNC read (blocks server)</span>
+<span class="kw">const</span> data = fs.<span class="fn">readFileSync</span>(<span class="str">'hello.txt'</span>, <span class="str">'utf8'</span>);
+console.<span class="fn">log</span>(data);</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>✍️ Writing Files</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> write-file.js</div>
+        <pre><span class="kw">const</span> fs = <span class="fn">require</span>(<span class="str">'fs'</span>);
+
+<span class="cm">// writeFile CREATES or OVERWRITES a file</span>
+fs.<span class="fn">writeFile</span>(<span class="str">'output.txt'</span>, <span class="str">'Hello, Node.js!'</span>, (<span class="var">err</span>) => {
+  <span class="kw">if</span> (err) <span class="kw">throw</span> err;
+  console.<span class="fn">log</span>(<span class="str">'✅ File created successfully!'</span>);
+});
+
+<span class="cm">// appendFile ADDS to existing file (doesn't overwrite)</span>
+fs.<span class="fn">appendFile</span>(<span class="str">'output.txt'</span>, <span class="str">'\nNew line added!'</span>, (<span class="var">err</span>) => {
+  <span class="kw">if</span> (err) <span class="kw">throw</span> err;
+  console.<span class="fn">log</span>(<span class="str">'✅ Text appended!'</span>);
+});</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🗑️ Delete, Rename & Check File Exists</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> file-ops.js</div>
+        <pre><span class="kw">const</span> fs = <span class="fn">require</span>(<span class="str">'fs'</span>);
+
+<span class="cm">// Delete a file</span>
+fs.<span class="fn">unlink</span>(<span class="str">'output.txt'</span>, (<span class="var">err</span>) => {
+  <span class="kw">if</span> (err) <span class="kw">throw</span> err;
+  console.<span class="fn">log</span>(<span class="str">'🗑️ File deleted!'</span>);
+});
+
+<span class="cm">// Rename a file</span>
+fs.<span class="fn">rename</span>(<span class="str">'old.txt'</span>, <span class="str">'new.txt'</span>, (<span class="var">err</span>) => {
+  <span class="kw">if</span> (err) <span class="kw">throw</span> err;
+  console.<span class="fn">log</span>(<span class="str">'✏️ File renamed!'</span>);
+});
+
+<span class="cm">// Check if file exists</span>
+fs.<span class="fn">access</span>(<span class="str">'hello.txt'</span>, fs.<span class="prop">constants</span>.<span class="prop">F_OK</span>, (<span class="var">err</span>) => {
+  console.<span class="fn">log</span>(err ? <span class="str">'❌ Does not exist'</span> : <span class="str">'✅ File exists!'</span>);
+});
+
+<span class="cm">// List files in directory</span>
+fs.<span class="fn">readdir</span>(<span class="str">'.'</span>, (<span class="var">err</span>, <span class="var">files</span>) => {
+  console.<span class="fn">log</span>(<span class="str">'Files:'</span>, files);
+});</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: HTTP MODULE -->
+  <section id="http" class="fade-in">
+    <div class="section-title">
+      <div class="section-num">5</div>
+      <h2>HTTP Module — Build a Web Server</h2>
+    </div>
+
+    <div class="analogy">
+      <div class="label">💡 Analogy</div>
+      <p>The <code>http</code> module lets Node.js act as a <strong>waiter at a restaurant</strong>. Browser (customer) makes a request → Node (waiter) processes it → Sends back a response (food).</p>
+    </div>
+
+    <div class="card">
+      <h3>🌐 Basic HTTP Server</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> server.js</div>
+        <pre><span class="kw">const</span> http = <span class="fn">require</span>(<span class="str">'http'</span>);
+
+<span class="cm">// Create the server</span>
+<span class="kw">const</span> server = http.<span class="fn">createServer</span>((<span class="var">req</span>, <span class="var">res</span>) => {
+  <span class="cm">// req = request (what browser sent)</span>
+  <span class="cm">// res = response (what we send back)</span>
+
+  res.<span class="fn">writeHead</span>(<span class="num">200</span>, { <span class="str">'Content-Type'</span>: <span class="str">'text/html'</span> });
+  res.<span class="fn">end</span>(<span class="str">'&lt;h1&gt;Hello from Node.js Server! 🚀&lt;/h1&gt;'</span>);
+});
+
+<span class="cm">// Start listening on port 3000</span>
+server.<span class="fn">listen</span>(<span class="num">3000</span>, () => {
+  console.<span class="fn">log</span>(<span class="str">'✅ Server running at http://localhost:3000'</span>);
+});</pre>
+      </div>
+      <div class="output">
+        <div class="label">Run: node server.js → Open browser → localhost:3000</div>
+        ✅ Server running at http://localhost:3000
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🛣️ Routing — Different URLs → Different Responses</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> routing-server.js</div>
+        <pre><span class="kw">const</span> http = <span class="fn">require</span>(<span class="str">'http'</span>);
+
+<span class="kw">const</span> server = http.<span class="fn">createServer</span>((<span class="var">req</span>, <span class="var">res</span>) => {
+  res.<span class="fn">writeHead</span>(<span class="num">200</span>, { <span class="str">'Content-Type'</span>: <span class="str">'text/html'</span> });
+
+  <span class="kw">if</span> (req.<span class="prop">url</span> === <span class="str">'/'</span>) {
+    res.<span class="fn">end</span>(<span class="str">'&lt;h1&gt;🏠 Home Page&lt;/h1&gt;'</span>);
+
+  } <span class="kw">else if</span> (req.<span class="prop">url</span> === <span class="str">'/about'</span>) {
+    res.<span class="fn">end</span>(<span class="str">'&lt;h1&gt;ℹ️ About Page&lt;/h1&gt;'</span>);
+
+  } <span class="kw">else if</span> (req.<span class="prop">url</span> === <span class="str">'/contact'</span>) {
+    res.<span class="fn">end</span>(<span class="str">'&lt;h1&gt;📧 Contact Page&lt;/h1&gt;'</span>);
+
+  } <span class="kw">else</span> {
+    res.<span class="fn">writeHead</span>(<span class="num">404</span>);
+    res.<span class="fn">end</span>(<span class="str">'&lt;h1&gt;❌ 404 - Page Not Found&lt;/h1&gt;'</span>);
+  }
+});
+
+server.<span class="fn">listen</span>(<span class="num">3000</span>);</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📁 Serving HTML Files with HTTP + fs</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> serve-html.js</div>
+        <pre><span class="kw">const</span> http = <span class="fn">require</span>(<span class="str">'http'</span>);
+<span class="kw">const</span> fs   = <span class="fn">require</span>(<span class="str">'fs'</span>);
+<span class="kw">const</span> path = <span class="fn">require</span>(<span class="str">'path'</span>);
+
+<span class="kw">const</span> server = http.<span class="fn">createServer</span>((<span class="var">req</span>, <span class="var">res</span>) => {
+  <span class="cm">// Build file path based on URL</span>
+  <span class="kw">let</span> filePath = path.<span class="fn">join</span>(__dirname, <span class="str">'public'</span>, 
+    req.<span class="prop">url</span> === <span class="str">'/'</span> ? <span class="str">'index.html'</span> : req.<span class="prop">url</span>
+  );
+
+  fs.<span class="fn">readFile</span>(filePath, (<span class="var">err</span>, <span class="var">content</span>) => {
+    <span class="kw">if</span> (err) {
+      res.<span class="fn">writeHead</span>(<span class="num">404</span>);
+      res.<span class="fn">end</span>(<span class="str">'Page Not Found'</span>);
+    } <span class="kw">else</span> {
+      res.<span class="fn">writeHead</span>(<span class="num">200</span>, { <span class="str">'Content-Type'</span>: <span class="str">'text/html'</span> });
+      res.<span class="fn">end</span>(content);
+    }
+  });
+});
+
+server.<span class="fn">listen</span>(<span class="num">3000</span>);</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: PATH MODULE -->
+  <section id="path" class="fade-in">
+    <div class="section-title">
+      <div class="section-num">6</div>
+      <h2>Path Module — File Path Utilities</h2>
+    </div>
+
+    <div class="analogy">
+      <div class="label">💡 Analogy</div>
+      <p>Paths are like <strong>addresses for files</strong>. On Windows it's <code>C:\Users\files</code>, on Mac/Linux it's <code>/home/user/files</code>. The <code>path</code> module handles all this for you automatically!</p>
+    </div>
+
+    <div class="card">
+      <h3>🗺️ Essential Path Methods</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> path-demo.js</div>
+        <pre><span class="kw">const</span> path = <span class="fn">require</span>(<span class="str">'path'</span>);
+
+<span class="cm">// 1. path.join() — Combine paths safely</span>
+<span class="kw">const</span> fullPath = path.<span class="fn">join</span>(<span class="str">'/home'</span>, <span class="str">'user'</span>, <span class="str">'docs'</span>, <span class="str">'file.txt'</span>);
+console.<span class="fn">log</span>(fullPath);      <span class="cm">// /home/user/docs/file.txt</span>
+
+<span class="cm">// 2. path.basename() — Get filename from path</span>
+console.<span class="fn">log</span>(path.<span class="fn">basename</span>(<span class="str">'/home/user/docs/file.txt'</span>));  <span class="cm">// file.txt</span>
+console.<span class="fn">log</span>(path.<span class="fn">basename</span>(<span class="str">'/home/user/docs/file.txt'</span>, <span class="str">'.txt'</span>)); <span class="cm">// file</span>
+
+<span class="cm">// 3. path.dirname() — Get directory from path</span>
+console.<span class="fn">log</span>(path.<span class="fn">dirname</span>(<span class="str">'/home/user/docs/file.txt'</span>));   <span class="cm">// /home/user/docs</span>
+
+<span class="cm">// 4. path.extname() — Get file extension</span>
+console.<span class="fn">log</span>(path.<span class="fn">extname</span>(<span class="str">'index.html'</span>));  <span class="cm">// .html</span>
+console.<span class="fn">log</span>(path.<span class="fn">extname</span>(<span class="str">'app.js'</span>));    <span class="cm">// .js</span>
+
+<span class="cm">// 5. path.resolve() — Get absolute path</span>
+console.<span class="fn">log</span>(path.<span class="fn">resolve</span>(<span class="str">'file.txt'</span>));  <span class="cm">// /current/dir/file.txt</span>
+
+<span class="cm">// 6. path.parse() — Break path into parts</span>
+<span class="kw">const</span> parsed = path.<span class="fn">parse</span>(<span class="str">'/home/user/file.txt'</span>);
+console.<span class="fn">log</span>(parsed);
+<span class="cm">// { root:'/', dir:'/home/user', base:'file.txt',</span>
+<span class="cm">//   ext:'.txt', name:'file' }</span>
+
+<span class="cm">// 7. __dirname — current folder of THIS script</span>
+console.<span class="fn">log</span>(__dirname);  <span class="cm">// /path/to/your/project</span>
+console.<span class="fn">log</span>(__filename); <span class="cm">// /path/to/your/project/path-demo.js</span></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔗 Why Use path.join() Instead of String Concatenation?</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> path-join-vs-concat.js</div>
+        <pre><span class="cm">// ❌ BAD — Breaks on different OS!</span>
+<span class="kw">const</span> bad = <span class="str">'/home/user'</span> + <span class="str">'/'</span> + <span class="str">'file.txt'</span>;
+<span class="cm">// On Windows this won't work properly</span>
+
+<span class="cm">// ✅ GOOD — Works on ALL operating systems</span>
+<span class="kw">const</span> good = path.<span class="fn">join</span>(<span class="str">'/home/user'</span>, <span class="str">'file.txt'</span>);
+<span class="cm">// Automatically uses \ on Windows, / on Mac/Linux</span>
+
+<span class="cm">// Real-world use: serving static files</span>
+<span class="kw">const</span> filePath = path.<span class="fn">join</span>(__dirname, <span class="str">'public'</span>, <span class="str">'index.html'</span>);</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="fade-in">
+    <div class="section-title">
+      <div class="section-num" style="background:var(--yellow);color:#000">?</div>
+      <h2>Quick Quiz — Test Yourself!</h2>
+    </div>
+
+    <div class="quiz-card" id="q1">
+      <p>1. What does Node.js use to handle multiple requests without creating multiple threads?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answer(this,'q1',false)">A) Multi-threading</button>
+        <button class="quiz-opt" onclick="answer(this,'q1',true)">B) Event Loop</button>
+        <button class="quiz-opt" onclick="answer(this,'q1',false)">C) Child Processes</button>
+        <button class="quiz-opt" onclick="answer(this,'q1',false)">D) Web Workers</button>
+      </div>
+      <div class="quiz-result" id="q1-result"></div>
+    </div>
+
+    <div class="quiz-card" id="q2">
+      <p>2. Which method reads a file WITHOUT blocking the server?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answer(this,'q2',false)">A) fs.readFileSync()</button>
+        <button class="quiz-opt" onclick="answer(this,'q2',true)">B) fs.readFile()</button>
+        <button class="quiz-opt" onclick="answer(this,'q2',false)">C) fs.open()</button>
+        <button class="quiz-opt" onclick="answer(this,'q2',false)">D) fs.load()</button>
+      </div>
+      <div class="quiz-result" id="q2-result"></div>
+    </div>
+
+    <div class="quiz-card" id="q3">
+      <p>3. Which npm command installs a package AND saves it to package.json?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answer(this,'q3',false)">A) npm download express</button>
+        <button class="quiz-opt" onclick="answer(this,'q3',false)">B) npm get express</button>
+        <button class="quiz-opt" onclick="answer(this,'q3',true)">C) npm install express</button>
+        <button class="quiz-opt" onclick="answer(this,'q3',false)">D) npm add express</button>
+      </div>
+      <div class="quiz-result" id="q3-result"></div>
+    </div>
+
+    <div class="quiz-card" id="q4">
+      <p>4. What does path.join(__dirname, 'public', 'index.html') do?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answer(this,'q4',false)">A) Downloads a public HTML file</button>
+        <button class="quiz-opt" onclick="answer(this,'q4',true)">B) Creates a cross-platform file path to index.html inside public folder</button>
+        <button class="quiz-opt" onclick="answer(this,'q4',false)">C) Reads the HTML file content</button>
+        <button class="quiz-opt" onclick="answer(this,'q4',false)">D) Creates a new directory</button>
+      </div>
+      <div class="quiz-result" id="q4-result"></div>
+    </div>
+
+    <div class="quiz-card" id="q5">
+      <p>5. What does EventEmitter's .on() method do?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="answer(this,'q5',false)">A) Fires/triggers an event</button>
+        <button class="quiz-opt" onclick="answer(this,'q5',true)">B) Listens/registers a handler for an event</button>
+        <button class="quiz-opt" onclick="answer(this,'q5',false)">C) Removes an event listener</button>
+        <button class="quiz-opt" onclick="answer(this,'q5',false)">D) Turns the server on</button>
+      </div>
+      <div class="quiz-result" id="q5-result"></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Made for Full Stack Development · Sem 4 · Unit 2 — Node.js<br>
+  <span style="color:#4ade80">Keep coding. Keep learning. 🚀</span>
+</footer>
+
+<script>
+// Quiz logic
+function answer(btn, qId, isCorrect) {
+  const card = document.getElementById(qId);
+  const buttons = card.querySelectorAll('.quiz-opt');
+  const result = document.getElementById(qId + '-result');
+  buttons.forEach(b => b.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) {
+    buttons.forEach(b => {
+      if (b.getAttribute('onclick').includes('true')) b.classList.add('correct');
+    });
+  }
+  result.style.display = 'block';
+  result.style.color = isCorrect ? '#4ade80' : '#f87171';
+  result.textContent = isCorrect ? '✅ Correct! Well done!' : '❌ Not quite. The highlighted answer is correct.';
+}
+
+// Nav highlight on scroll
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+
+// Scroll fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// Smooth scroll
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
